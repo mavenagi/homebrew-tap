@@ -1,0 +1,28 @@
+name: Test download strategy
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Homebrew can break the strategy while the tap is unchanged, so run daily too.
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Update Homebrew
+        run: brew update
+
+      - name: Test download strategy
+        run: |
+          brew --version
+          HOMEBREW_NO_INSTALL_FROM_API=1 brew ruby test/magi_download_strategy_test.rb
